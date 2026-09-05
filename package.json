@@ -2,32 +2,44 @@
   "name": "edittia-frontapp",
   "version": "1.0.0",
   "type": "module",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.{ts,vue,scss,json,md}\"",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/vue": "^1.1.11",
+    "@supabase/supabase-js": "^2.48.1",
+    "@uppy/aws-s3": "^4.2.3",
+    "@uppy/core": "^4.4.2",
     "axios": "^1.13.2",
-    "cors": "^2.8.5",
+    "cuelume": "^0.2.0",
     "pinia": "^3.0.2",
-    "sass": "^1.95.0",
     "vue": "^3.5.13",
     "vue-router": "^4.6.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
     "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/eslint-config-typescript": "^14.3.0",
     "@vue/tsconfig": "^0.8.1",
+    "eslint": "^9.18.0",
+    "eslint-plugin-vue": "^9.32.0",
+    "prettier": "^3.4.2",
+    "sass": "^1.95.0",
     "typescript": "~5.9.3",
     "vite": "^7.0.0",
+    "vitest": "^3.0.4",
     "vue-tsc": "^3.1.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "@parcel/watcher",
-      "unrs-resolver"
-    ]
   }
 }

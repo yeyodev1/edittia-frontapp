@@ -1,8 +1,17 @@
+// Tokens y utilidades de Sass.
+//
+// vite lo inyecta al inicio de CADA bloque <style lang="scss"> vía
+// `additionalData`, así que aquí SOLO pueden vivir cosas que no emiten
+// CSS: variables, @forward y funciones. Cualquier selector que se cuele
+// aquí se duplica en el CSS de todos los componentes del proyecto.
+//
+// Para reglas reales (reset, html/body, custom properties) usa global.scss.
+
 @forward 'colorVariables.module.scss';
 @forward 'fonts.module.scss';
 
-@use "sass:color";
-@use "sass:math";
+@use 'sass:color';
+@use 'sass:math';
 
 @function _to-percent($value) {
   @if type-of($value) == 'number' and unit($value) == '%' {
@@ -25,10 +34,4 @@
     @return color.scale($c, $lightness: -$pct);
   }
   @return color.adjust($c, $lightness: -$pct);
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
 }

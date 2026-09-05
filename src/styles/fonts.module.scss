@@ -1,9 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
-
-:root {
-  --font-montserrat: 'Montserrat', sans-serif;
-  --font-inter: 'Inter', sans-serif;
-}
-
-$font-principal: 'Montserrat', sans-serif;
-$font-secondary: 'Inter', sans-serif;
+// Solo variables de Sass. Ningún selector ni @import aquí: este archivo
+// entra en `additionalData` y todo lo que emita CSS se duplicaría en cada
+// componente. La carga de las fuentes vive en global.scss.
+$font-principal:
+  'Montserrat',
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  sans-serif;
+$font-secondary:
+  'Inter',
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  sans-serif;

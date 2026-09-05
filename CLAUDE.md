@@ -1,0 +1,116 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Qué es esto
+
+Frontend de edittIA: un editor de video conversacional. El usuario sube crudos,
+habla con un agente y recibe el video montado. Vue 3 + Vite + TypeScript, SCSS,
+Pinia, desplegado en Vercel.
+
+El backend vive en el repo hermano `edittia-backapp` (workspace pnpm con `api/`,
+`worker/` y `shared/`).
+
+## Comandos
+
+```sh
+pnpm install
+pnpm dev          # :5173
+pnpm build        # vue-tsc -b && vite build
+pnpm typecheck
+pnpm lint         # incluye la regla de 300 líneas
+pnpm format
+pnpm test         # vitest
+pnpm test -- src/composables/useSesion.test.ts   # un solo archivo
+```
+
+Necesita el backend en `:8100` y Supabase local (`pnpm db:start` en el otro repo).
+Copia `.env.example` a `.env`; los valores de Supabase local los imprime
+`supabase start`.
+
+## La regla de las 300 líneas
+
+Ningún `.vue` pasa de 300 líneas, contando el SFC entero. Lo aplica ESLint
+(`max-lines`), no es convención de honor.
+
+**La salida correcta no es partir el archivo en dos de 290.** Es sacar la lógica
+a un composable y dejar un componente que solo compone. `LoginView.vue` son 55
+líneas porque toda la mecánica de acceso está en `composables/useSesion.ts`.
+
+```
+components/ui/      BaseButton · BaseInput          — piezas sin dominio
+components/auth/    AuthCard                        — agrupadas por feature
+composables/        useSesion                       — la lógica, testeable sin montar
+views/              LoginView · RegistroView        — solo componen
+```
+
+Los composables topan en 200 líneas para que no se vuelvan un cajón de sastre.
+
+## Estilos: la trampa de `additionalData`
+
+`vite.config.ts` antepone `@/styles/tokens` a **cada** bloque `<style lang="scss">`
+del proyecto. Por eso `_tokens.scss` solo puede contener cosas que **no emiten
+CSS**: variables, `@forward` y funciones. Un solo selector ahí dentro se duplica
+en el CSS emitido de todos los componentes.
+
+Todo lo que emite CSS —reset, `html`/`body`, custom properties, `@import` de
+fuentes— va en `global.scss`, que se importa una única vez desde `main.ts`.
+
+## Colores: usa `var(--*)`, nunca `$variable`
+
+Los componentes consumen **custom properties**, no variables de Sass. Una variable
+de Sass se resuelve al compilar y no puede cambiar con el tema; por eso el modo
+oscuro del scaffold original estaba definido pero era inalcanzable.
+
+```scss
+color: var(--texto);        // sí
+color: $primary-dark;       // no
+```
+
+`$primary` y compañía solo se usan dentro de `global.scss`, para definir los
+tokens. Los disponibles: `--fondo`, `--fondo-elevado`, `--fondo-hundido`,
+`--texto`, `--texto-suave`, `--texto-invertido`, `--borde`, `--borde-fuerte`,
+`--acento`, `--acento-contraste`, `--secundario`, `--exito`, `--info`, `--aviso`,
+`--error`, `--radio`, `--radio-chico`, `--sombra`, `--fuente-principal`,
+`--fuente-secundaria`.
+
+El tema oscuro está definido tres veces a propósito: en `:root` (claro), bajo
+`prefers-color-scheme: dark` guardado con `:root:not([data-theme='light'])`, y en
+`:root[data-theme='dark']`. Así el interruptor gana en las dos direcciones.
+
+## Sesión
+
+La fuente de verdad es Supabase, no `localStorage`. `supabase-js` guarda y refresca
+el token solo; el store `user` es la proyección de esa sesión para la interfaz,
+sincronizada por `onAuthStateChange` en `main.ts`.
+
+- El guard del router espera a `hydrate()` en el primer arranque, para no rebotar
+  al usuario a `/login` mientras el token se está restaurando.
+- `services/httpBase.ts` lee `localStorage.access_token` en cada request y emite
+  `auth:token-expired` ante un 401. `main.ts` escucha ese evento y limpia la sesión.
+- La `service_role` de Supabase y las llaves de R2 **nunca** llegan al front. Aquí
+  solo vive la clave anónima.
+
+## Archivos de video
+
+Los crudos van **directo del navegador a Cloudflare R2** con URLs prefirmadas por
+parte (multipart de S3, vía `@uppy/aws-s3`); nunca pasan por la API. El backend
+solo prefirma, y siempre después de verificar que el proyecto es del usuario.
+
+Las partes son de 64 MiB, no de 5 MB: escribir en R2 son operaciones Class A a
+$4.50/millón, así que trocear 500 MB en partes chicas multiplica el costo por 12.
+
+## Convenciones
+
+- `<script setup lang="ts">` siempre. Orden de bloques: script → template → style.
+- Comillas simples, **sin punto y coma**, 2 espacios. Prettier lo aplica.
+- Vistas: `PascalCase` + sufijo `View` en `src/views/`.
+- Clase raíz en kebab-case, con BEM anidado (`&__elemento`, `&--modificador`).
+- Imports con el alias `@/`, nunca `../`.
+- Stores Pinia en estilo Options (`state` / `actions`), export `useXStore`.
+- Servicios: clases que extienden `APIBase` de `services/httpBase.ts`. Los endpoints
+  se pasan **sin barra inicial** — `buildUrl` ya la pone.
+- **Idioma:** interfaz y dominio en español (`proyectos`, `cortes`, `piezas`,
+  `useSesion`); solo lo genérico de framework queda en inglés.
+- Sonido de interfaz: atributos `data-cuelume-press` / `-release` / `-hover` en el
+  marcado. `bind()` ya corre en `main.ts`; no lo llames otra vez.

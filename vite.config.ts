@@ -7,7 +7,11 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: `@use "@/styles/index.scss" as *;`,
+        // Solo tokens y funciones: este archivo se antepone a CADA bloque
+        // <style lang="scss">, así que nada que emita CSS puede vivir ahí.
+        // El reset y las custom properties están en global.scss, que se
+        // importa una sola vez desde main.ts.
+        additionalData: `@use "@/styles/tokens" as *;`,
       },
     },
   },

@@ -1,4 +1,11 @@
-allowBuilds:
-  '@parcel/watcher': true
-  esbuild: true
-  unrs-resolver: true
+# Este repo no es un monorepo, pero el archivo hace falta igual: pnpm dejó
+# de leer el campo "pnpm" de package.json y movió sus ajustes aquí. Si el
+# archivo existe, `packages:` es obligatorio — sin él pnpm falla con
+# "packages field missing or empty" en cualquier `pnpm run`.
+packages:
+  - '.'
+
+onlyBuiltDependencies:
+  - '@parcel/watcher'
+  - esbuild
+  - unrs-resolver

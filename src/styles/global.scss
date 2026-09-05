@@ -1,27 +1,128 @@
+// Hoja global. Se importa UNA vez en main.ts.
+//
+// Todo lo que emita CSS va aquí, no en _tokens.scss: ese otro archivo lo
+// inyecta vite en cada bloque <style> de cada componente.
+
 @use './colorVariables.module.scss' as *;
 @use './fonts.module.scss' as *;
 
-html, body {
-  background-color: $white;
+// Ambas familias se cargan de verdad. Antes `$font-secondary` apuntaba a
+// Inter pero solo se traía Montserrat, así que Inter caía al fallback.
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Inter:wght@100..900&display=swap');
+
+*,
+*::before,
+*::after {
   margin: 0;
-  font-family: $font-principal;
+  padding: 0;
+  box-sizing: border-box;
 }
+
+// ─── Tokens de tema ─────────────────────────────────────────────────────
+//
+// Los componentes consumen SIEMPRE estas custom properties, nunca las
+// variables de Sass directamente. Una variable de Sass se resuelve en
+// tiempo de compilación y no puede cambiar con el tema; por eso el modo
+// oscuro del scaffold estaba definido pero era inalcanzable.
+//
+// Regla: `$primary` solo se usa aquí dentro. En un componente va `var(--acento)`.
 
 :root {
-  --bg: #{$white};
-  --text: #{$primary-dark};
-  --border: #{rgba($primary-dark, 0.08)};
-  --accent: #{$primary};
+  color-scheme: light;
+
+  --fondo: #{$white};
+  --fondo-elevado: #{$white};
+  --fondo-hundido: #{color-mix(in srgb, $white 94%, $primary-dark)};
+
+  --texto: #{$primary-dark};
+  --texto-suave: #{$text-secondary};
+  --texto-invertido: #{$text-light};
+
+  --borde: #{rgba($primary-dark, 0.1)};
+  --borde-fuerte: #{rgba($primary-dark, 0.22)};
+
+  --acento: #{$primary};
+  --acento-contraste: #{$white};
+  --secundario: #{$secondary};
+
+  --exito: #{$alert-success};
+  --info: #{$alert-info};
+  --aviso: #{$alert-warning};
+  --error: #{$alert-error};
+
+  --fuente-principal: #{$font-principal};
+  --fuente-secundaria: #{$font-secondary};
+
+  --radio: 10px;
+  --radio-chico: 6px;
+  --sombra:
+    0 1px 2px #{rgba($primary-dark, 0.06)}, 0 4px 12px #{rgba($primary-dark, 0.06)};
 }
 
-[data-theme='dark'] {
-  --bg: #{$primary-dark};
-  --text: #{$text-light};
-  --border: #{rgba($white, 0.12)};
-  --accent: #{$primary};
+// Oscuro por preferencia del sistema, salvo que el usuario haya pedido claro.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    --fondo: #{$primary-dark};
+    --fondo-elevado: #{color-mix(in srgb, $primary-dark 92%, $white)};
+    --fondo-hundido: #{color-mix(in srgb, $primary-dark 96%, #000)};
+
+    --texto: #{$text-light};
+    --texto-suave: #{rgba($text-light, 0.64)};
+    --texto-invertido: #{$primary-dark};
+
+    --borde: #{rgba($white, 0.12)};
+    --borde-fuerte: #{rgba($white, 0.26)};
+
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+}
+
+// Oscuro elegido explícitamente. Se repite para que el interruptor gane
+// en las dos direcciones, venga de donde venga la preferencia del sistema.
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --fondo: #{$primary-dark};
+  --fondo-elevado: #{color-mix(in srgb, $primary-dark 92%, $white)};
+  --fondo-hundido: #{color-mix(in srgb, $primary-dark 96%, #000)};
+
+  --texto: #{$text-light};
+  --texto-suave: #{rgba($text-light, 0.64)};
+  --texto-invertido: #{$primary-dark};
+
+  --borde: #{rgba($white, 0.12)};
+  --borde-fuerte: #{rgba($white, 0.26)};
+
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
+  min-height: 100vh;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente-principal);
+  -webkit-font-smoothing: antialiased;
+}
+
+// El foco visible no se quita: es cómo navega quien usa teclado.
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

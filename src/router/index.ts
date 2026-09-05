@@ -1,11 +1,25 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { useUserStore } from '@/stores/user'
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'Home',
-    component: () => import('../views/HomeView.vue'),
-    meta: { title: 'Home' },
+    component: () => import('@/views/HomeView.vue'),
+    meta: { title: 'Inicio', requiresAuth: true },
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/LoginView.vue'),
+    meta: { title: 'Entrar', soloInvitados: true },
+  },
+  {
+    path: '/registro',
+    name: 'Registro',
+    component: () => import('@/views/RegistroView.vue'),
+    meta: { title: 'Crear cuenta', soloInvitados: true },
   },
 ]
 
@@ -17,19 +31,38 @@ const router = createRouter({
   },
 })
 
-router.beforeEach((to, _from, next) => {
-  const hasToken = !!localStorage.getItem('access_token')
-  const requiresAuth = to.matched.some((record) => record.meta?.requiresAuth)
+/**
+ * Guardia de sesión.
+ *
+ * Antes leía `localStorage.access_token` directamente, lo que traía dos
+ * problemas: aceptaba un token vencido como válido, y redirigía a `/login`
+ * cuando esa ruta ni siquiera existía.
+ *
+ * Ahora consulta el store, que refleja la sesión real de Supabase, y espera
+ * a `hydrate()` en el primer arranque para no rebotar al usuario a login
+ * mientras el token todavía se está restaurando.
+ */
+router.beforeEach(async (to) => {
+  const userStore = useUserStore()
 
-  if (requiresAuth && !hasToken) {
-    return next({ path: '/login', replace: true })
+  if (!userStore.listo) {
+    await userStore.hydrate()
   }
 
-  if (to.path === '/login' && hasToken) {
-    return next({ path: '/', replace: true })
+  if (to.meta.requiresAuth && !userStore.isAuthenticated) {
+    return { path: '/login', replace: true }
   }
 
-  next()
+  if (to.meta.soloInvitados && userStore.isAuthenticated) {
+    return { path: '/', replace: true }
+  }
+
+  return true
+})
+
+router.afterEach((to) => {
+  const titulo = to.meta.title as string | undefined
+  document.title = titulo ? `${titulo} · edittIA` : 'edittIA'
 })
 
 export default router
