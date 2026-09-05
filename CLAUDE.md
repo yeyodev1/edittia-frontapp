@@ -78,9 +78,49 @@ tokens. Los disponibles: `--fondo`, `--fondo-elevado`, `--fondo-hundido`,
 `--error`, `--radio`, `--radio-chico`, `--sombra`, `--fuente-principal`,
 `--fuente-secundaria`.
 
-El tema oscuro está definido tres veces a propósito: en `:root` (claro), bajo
-`prefers-color-scheme: dark` guardado con `:root:not([data-theme='light'])`, y en
-`:root[data-theme='dark']`. Así el interruptor gana en las dos direcciones.
+## Tema: claro por defecto, siempre
+
+El tema por defecto de edittIA es **claro**, también para quien tiene el sistema
+en oscuro. Por eso `global.scss` ya NO tiene bloque `prefers-color-scheme`: solo
+`:root` (claro) y `:root[data-theme='dark']`.
+
+Quien lo sostiene es el script en línea del `<head>` de `index.html`, que estampa
+`data-theme` **antes del primer pintado**, siempre, incluso para `'light'`. Si
+eso se moviera a `main.ts`, quien tenga el oscuro guardado vería un fogonazo
+blanco en cada carga.
+
+`composables/useTema.ts` guarda la elección en `localStorage` bajo la clave
+`tema` y su estado vive a nivel de módulo, no dentro de la función: el
+interruptor puede estar montado en varias vistas a la vez y todas tienen que
+reflejar el mismo valor.
+
+El fundido entre temas se enciende poniendo `.tema-cambiando` en `<html>` y se
+apaga a los 280ms. **No se deja puesto**: una transición permanente sobre `*`
+haría que cada `:hover` de la app arrastrara un fundido que nadie pidió. Ese
+bloque vive dentro de `@media (prefers-reduced-motion: no-preference)` porque su
+selector tiene más especificidad que el `*` del bloque de reduced-motion y, con
+los dos en `!important`, ganaría el fundido.
+
+La preferencia es por navegador, no por cuenta: si hiciera falta que siguiera al
+usuario entre dispositivos, tendría que ir a una columna de `profiles`.
+
+## Iconos: Font Awesome por CDN
+
+Font Awesome Free 7.3.1 se carga desde cdnjs en `index.html`, con `integrity`.
+Si subes la versión, **recalcula el hash** o la hoja se bloquea sin decir nada:
+
+```sh
+curl -s <url> | openssl dgst -sha512 -binary | openssl base64 -A
+```
+
+En el marcado nunca va `<i class="fa-solid fa-x">` suelto: va
+`<BaseIcon nombre="x" />`. El componente centraliza el `aria-hidden` —un icono
+decorativo junto a texto no debe anunciarse dos veces— y `etiqueta` lo convierte
+en `role="img"` para cuando el icono es la única pista visible.
+
+Los iconos del dominio (estado y pipeline) viven en `types/proyecto.ts` junto a
+sus etiquetas, en `ICONO_ESTADO` e `ICONO_PIPELINE`: el mismo estado tiene que
+verse igual en la tarjeta, en el filtro y en la vista que venga después.
 
 ## Sesión
 
