@@ -5,9 +5,9 @@ import { useUserStore } from '@/stores/user'
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
-    name: 'Home',
-    component: () => import('@/views/HomeView.vue'),
-    meta: { title: 'Inicio', requiresAuth: true },
+    name: 'Proyectos',
+    component: () => import('@/views/ProyectosView.vue'),
+    meta: { title: 'Tus proyectos', requiresAuth: true },
   },
   {
     path: '/login',
