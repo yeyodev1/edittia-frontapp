@@ -4,7 +4,36 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>edittia</title>
+    <title>edittIA</title>
+
+    <!--
+      El tema se estampa ANTES del primer pintado, y por eso este script va
+      aquí en línea y no en main.ts: si esperara a que Vue monte, quien tiene
+      el tema oscuro guardado vería un fogonazo blanco en cada carga.
+
+      Siempre se escribe el atributo, incluso para 'light'. Así el valor por
+      defecto es claro pase lo que pase, sin importar lo que diga
+      `prefers-color-scheme` del sistema.
+    -->
+    <script>
+      ;(function () {
+        var tema = 'light'
+        try {
+          if (localStorage.getItem('tema') === 'dark') tema = 'dark'
+        } catch (e) {
+          /* incógnito o almacenamiento bloqueado: se queda en claro */
+        }
+        document.documentElement.setAttribute('data-theme', tema)
+      })()
+    </script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+      integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
   </head>
   <body>
     <div id="app"></div>
