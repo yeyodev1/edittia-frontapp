@@ -24,9 +24,13 @@ pnpm test         # vitest
 pnpm test -- src/composables/useSesion.test.ts   # un solo archivo
 ```
 
-Necesita el backend en `:8100` y Supabase local (`pnpm db:start` en el otro repo).
+Necesita el backend en `:8101` (el 8100 lo ocupa otro proyecto en esta máquina) y
+Supabase local (`pnpm db:start` en el otro repo, que arranca Colima si hace falta).
 Copia `.env.example` a `.env`; los valores de Supabase local los imprime
-`supabase start`.
+`supabase start` y son iguales para todo el mundo (no son secretos).
+
+Si vite sirve código viejo tras un cambio grande, la culpa es de su caché de
+transformación: `rm -rf node_modules/.vite && pnpm dev --force`.
 
 ## La regla de las 300 líneas
 
