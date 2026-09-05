@@ -1,11 +1,20 @@
 <script setup lang="ts">
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+
 withDefaults(
   defineProps<{
-    variante?: 'primario' | 'secundario' | 'texto'
+    variante?: 'primario' | 'secundario' | 'texto' | 'fantasma'
     tipo?: 'button' | 'submit'
     cargando?: boolean
     deshabilitado?: boolean
     ancho?: boolean
+    /** Icono de Font Awesome sin el prefijo `fa-`. Va antes del texto. */
+    icono?: string
+    /** Igual, pero después del texto. */
+    iconoFinal?: string
+    /** Sin texto: el botón se vuelve cuadrado y `etiqueta` lo nombra. */
+    soloIcono?: boolean
+    etiqueta?: string
   }>(),
   {
     variante: 'primario',
@@ -13,6 +22,12 @@ withDefaults(
     cargando: false,
     deshabilitado: false,
     ancho: false,
+    soloIcono: false,
+    // `undefined` explícito: para estos tres la ausencia SÍ significa algo
+    // —sin icono, sin etiqueta— y `vue/require-default-prop` pide decirlo.
+    icono: undefined,
+    iconoFinal: undefined,
+    etiqueta: undefined,
   },
 )
 </script>
@@ -20,14 +35,22 @@ withDefaults(
 <template>
   <button
     :type="tipo"
-    :class="['boton', `boton--${variante}`, { 'boton--ancho': ancho }]"
+    :class="[
+      'boton',
+      `boton--${variante}`,
+      { 'boton--ancho': ancho, 'boton--solo-icono': soloIcono },
+    ]"
     :disabled="deshabilitado || cargando"
     :aria-busy="cargando"
+    :aria-label="etiqueta"
+    :title="etiqueta"
     data-cuelume-press
     data-cuelume-release
   >
     <span v-if="cargando" class="boton__giro" aria-hidden="true" />
+    <BaseIcon v-else-if="icono" :nombre="icono" />
     <slot />
+    <BaseIcon v-if="iconoFinal && !cargando" :nombre="iconoFinal" />
   </button>
 </template>
 
@@ -59,8 +82,12 @@ withDefaults(
     background-color: var(--acento);
     color: var(--acento-contraste);
 
+    // Se mezcla contra `--acento-contraste` y no contra `black`: con el
+    // acento invertido por tema, "oscurecer" solo se ve en claro. Mezclar
+    // hacia el contraste aclara el negro y apaga el blanco, así que hay
+    // hover visible en los dos.
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--acento) 88%, black);
+      background-color: color-mix(in srgb, var(--acento) 85%, var(--acento-contraste));
     }
   }
 
@@ -82,8 +109,25 @@ withDefaults(
     font-weight: 500;
   }
 
+  // Como secundario pero sin borde: para los iconos de una barra, donde
+  // varios recuadros seguidos ensucian más de lo que ayudan.
+  &--fantasma {
+    background-color: transparent;
+    color: var(--texto-suave);
+
+    &:hover:not(:disabled) {
+      background-color: var(--fondo-hundido);
+      color: var(--texto);
+    }
+  }
+
   &--ancho {
     width: 100%;
+  }
+
+  &--solo-icono {
+    width: 44px;
+    padding: 0;
   }
 
   &__giro {
