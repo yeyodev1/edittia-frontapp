@@ -1,19 +1,41 @@
-// Brand colors - customize per project
-$primary: #2094d2;
-$primary-dark: #010d27;
-$primary-light: #fefefe;
-$secondary: #2bbb92;
+// Paleta monocroma.
+//
+// edittIA es blanco y negro: el color se reserva para lo que significa algo
+// (un error, un aviso, algo terminado). Ningún acento decorativo tiene tinte
+// — el acento ES el negro en tema claro y el blanco en tema oscuro.
+//
+// Estas variables de Sass SOLO se usan dentro de global.scss, para definir
+// las custom properties. En un componente va siempre `var(--*)`.
 
-$white: #fefefe;
-$text-light: #fefefe;
-$text-secondary: #6b7280;
+// ─── Neutros ────────────────────────────────────────────────────────────
+// Se conservan los nombres `$primary` / `$primary-dark` porque son los que
+// espera el scaffold; lo que cambió es que ya no son azules.
+$primary: #111111; // acento en tema claro
+$primary-dark: #0a0a0a; // fondo base en tema oscuro
+$primary-light: #ffffff;
+$secondary: #52525b; // gris medio, para lo secundario sin tinte
 
-// Alert colors
-$alert-warning: #f59e0b;
-$alert-info: #3b82f6;
-$alert-success: #10b981;
-$alert-error: #ef4444;
+$white: #ffffff;
+$text-light: #fafafa;
+$text-secondary: #71717a; // gris neutro, sin azul
+
+// ─── Estado ─────────────────────────────────────────────────────────────
+// Los únicos colores del sistema. Se quedan porque son significado, no
+// decoración: un error tiene que verse como un error. `$alert-info` es gris
+// a propósito — "produciendo" no necesita color, necesita moverse (el icono
+// gira), y un azul ahí era justo lo que sobraba.
+$alert-warning: #b45309;
+$alert-info: #52525b;
+$alert-success: #15803d;
+$alert-error: #b91c1c;
 $alert-warning-bg: rgba($alert-warning, 0.1);
 $alert-info-bg: rgba($alert-info, 0.1);
 $alert-success-bg: rgba($alert-success, 0.1);
 $alert-error-bg: rgba($alert-error, 0.1);
+
+// Las mismas tres, aclaradas para leerse sobre fondo negro. Un #b91c1c sobre
+// #0a0a0a no llega al contraste mínimo.
+$alert-warning-oscuro: #fbbf24;
+$alert-info-oscuro: #a1a1aa;
+$alert-success-oscuro: #4ade80;
+$alert-error-oscuro: #f87171;
