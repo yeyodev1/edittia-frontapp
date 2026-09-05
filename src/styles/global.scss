@@ -30,17 +30,23 @@
 :root {
   color-scheme: light;
 
-  --fondo: #{$white};
+  // Los tres tienen que ser distintos: `--fondo-elevado` es lo que hace que
+  // una tarjeta se despegue del papel. Si `--fondo` y `--fondo-elevado`
+  // valen lo mismo, en tema claro las tarjetas desaparecen.
+  --fondo: #f6f6f7;
   --fondo-elevado: #{$white};
-  --fondo-hundido: #{color-mix(in srgb, $white 94%, $primary-dark)};
+  --fondo-hundido: #ececee;
 
   --texto: #{$primary-dark};
   --texto-suave: #{$text-secondary};
   --texto-invertido: #{$text-light};
 
-  --borde: #{rgba($primary-dark, 0.1)};
-  --borde-fuerte: #{rgba($primary-dark, 0.22)};
+  --borde: #{rgba($primary-dark, 0.12)};
+  --borde-fuerte: #{rgba($primary-dark, 0.28)};
 
+  // El acento se INVIERTE con el tema, no es un color de marca fijo: negro
+  // sobre papel, blanco sobre tinta. Por eso el bloque oscuro de más abajo
+  // vuelve a declarar estas dos.
   --acento: #{$primary};
   --acento-contraste: #{$white};
   --secundario: #{$secondary};
@@ -59,43 +65,42 @@
     0 1px 2px #{rgba($primary-dark, 0.06)}, 0 4px 12px #{rgba($primary-dark, 0.06)};
 }
 
-// Oscuro por preferencia del sistema, salvo que el usuario haya pedido claro.
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-
-    --fondo: #{$primary-dark};
-    --fondo-elevado: #{color-mix(in srgb, $primary-dark 92%, $white)};
-    --fondo-hundido: #{color-mix(in srgb, $primary-dark 96%, #000)};
-
-    --texto: #{$text-light};
-    --texto-suave: #{rgba($text-light, 0.64)};
-    --texto-invertido: #{$primary-dark};
-
-    --borde: #{rgba($white, 0.12)};
-    --borde-fuerte: #{rgba($white, 0.26)};
-
-    --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
-  }
-}
-
-// Oscuro elegido explícitamente. Se repite para que el interruptor gane
-// en las dos direcciones, venga de donde venga la preferencia del sistema.
+// Oscuro, y SOLO cuando el usuario lo pidió.
+//
+// Antes había además un bloque `@media (prefers-color-scheme: dark)`. Se
+// quitó a propósito: el tema por defecto de edittIA es claro pase lo que pase,
+// también para quien tiene el sistema en oscuro. Quien quiera oscuro lo elige
+// con el interruptor y la elección se guarda (`composables/useTema.ts`).
+//
+// Esto funciona porque el script en línea de `index.html` estampa
+// `data-theme` antes del primer pintado, siempre, incluso para 'light'.
 :root[data-theme='dark'] {
   color-scheme: dark;
 
   --fondo: #{$primary-dark};
-  --fondo-elevado: #{color-mix(in srgb, $primary-dark 92%, $white)};
-  --fondo-hundido: #{color-mix(in srgb, $primary-dark 96%, #000)};
+  --fondo-elevado: #161618;
+  --fondo-hundido: #000000;
 
   --texto: #{$text-light};
-  --texto-suave: #{rgba($text-light, 0.64)};
+  --texto-suave: #{rgba($text-light, 0.6)};
   --texto-invertido: #{$primary-dark};
 
   --borde: #{rgba($white, 0.12)};
-  --borde-fuerte: #{rgba($white, 0.26)};
+  --borde-fuerte: #{rgba($white, 0.28)};
 
-  --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+  // Aquí está la inversión: sobre fondo negro, el acento es el blanco y lo
+  // que va encima vuelve a ser negro.
+  --acento: #{$white};
+  --acento-contraste: #{$primary-dark};
+
+  // Los colores de estado se aclaran: un #b91c1c sobre #0a0a0a no llega al
+  // contraste mínimo y el error se vuelve ilegible justo cuando importa.
+  --exito: #{$alert-success-oscuro};
+  --info: #{$alert-info-oscuro};
+  --aviso: #{$alert-warning-oscuro};
+  --error: #{$alert-error-oscuro};
+
+  --sombra: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 html {
@@ -108,6 +113,32 @@ body {
   color: var(--texto);
   font-family: var(--fuente-principal);
   -webkit-font-smoothing: antialiased;
+}
+
+// ─── Fundido entre temas ────────────────────────────────────────────────
+//
+// `useTema` pone esta clase en <html> justo antes de cambiar el atributo y
+// la quita a los 280ms. No se deja puesta: una transición permanente sobre
+// `*` haría que cada :hover de la app arrastrara un fundido que nadie pidió.
+//
+// El selector universal es aceptable aquí porque vive medio segundo, y es lo
+// único que alcanza a los cientos de reglas que consumen `var(--fondo)` y
+// compañía repartidas por los componentes.
+// Va dentro de `no-preference` y no fuera: el bloque de
+// `prefers-reduced-motion` de más abajo usa `*`, que tiene MENOS
+// especificidad que `.tema-cambiando *`, así que con los dos en !important
+// ganaría el fundido y quien pidió menos movimiento igual lo vería.
+@media (prefers-reduced-motion: no-preference) {
+  .tema-cambiando,
+  .tema-cambiando *,
+  .tema-cambiando *::before,
+  .tema-cambiando *::after {
+    transition:
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      color 0.28s ease,
+      fill 0.28s ease !important;
+  }
 }
 
 // El foco visible no se quita: es cómo navega quien usa teclado.
