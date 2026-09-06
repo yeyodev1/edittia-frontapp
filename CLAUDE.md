@@ -144,6 +144,25 @@ solo prefirma, y siempre después de verificar que el proyecto es del usuario.
 Las partes son de 64 MiB, no de 5 MB: escribir en R2 son operaciones Class A a
 $4.50/millón, así que trocear 500 MB en partes chicas multiplica el costo por 12.
 
+**`TAMANIO_PARTE` de `composables/useSubida.ts` tiene que valer exactamente lo
+mismo que `TAMANIO_PARTE_MINIMO` del backend.** La API prefirma
+`ceil(tamaño / 64 MiB)` URLs de una sola vez; si Uppy trocea con otro tamaño le
+faltan o le sobran URLs y la subida muere a mitad. Por eso el composable compara
+los dos valores y tira un error ruidoso si divergen, en vez de dejar un bug que
+solo aparece con archivos grandes.
+
+Uppy se usa **sin interfaz propia**: `ZonaSubida.vue` es marcado nuestro y Uppy
+solo mueve bytes. Sus mensajes van traducidos por `locale.strings` y no
+reconociendo sus textos en inglés con expresiones regulares, que se rompen en
+cuanto Uppy cambia una redacción.
+
+Salir de la vista a mitad de subida llama a `cancelAll()`: sin eso las partes ya
+escritas quedan en R2 sin nadie que las aborte, y R2 las cobra como
+almacenamiento.
+
+Para probar esto en local no hace falta cuenta de Cloudflare: `pnpm s3:start` en
+`edittia-backapp` levanta MinIO, que habla el mismo protocolo S3.
+
 ## Convenciones
 
 - `<script setup lang="ts">` siempre. Orden de bloques: script → template → style.
