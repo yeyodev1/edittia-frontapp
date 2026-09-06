@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from 'vue'
 
+import SelectorPipeline from '@/components/proyectos/SelectorPipeline.vue'
+import ZonaSubida from '@/components/proyectos/ZonaSubida.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import {
@@ -17,6 +19,7 @@ const props = defineProps<{ proyecto: Proyecto }>()
 const emit = defineEmits<{
   renombrar: [nombre: string]
   cambiarPipeline: [pipeline: PipelineTipo]
+  actualizado: [proyecto: Proyecto]
   borrar: []
 }>()
 
@@ -75,28 +78,11 @@ const FECHA = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short' 
 
     <!-- El pipeline solo se elige en borrador: después la API responde 409,
          porque los artifacts ya escritos pertenecen al pipeline anterior. -->
-    <label v-if="proyecto.estado === 'borrador'" class="tarjeta__selector">
-      <BaseIcon
-        class="tarjeta__selector-icono"
-        :nombre="proyecto.pipeline ? ICONO_PIPELINE[proyecto.pipeline] : 'layer-group'"
-      />
-      <select
-        class="tarjeta__pipeline"
-        :value="proyecto.pipeline ?? ''"
-        aria-label="Tipo de producción"
-        @change="
-          emit(
-            'cambiarPipeline',
-            ($event.target as HTMLSelectElement).value as PipelineTipo,
-          )
-        "
-      >
-        <option value="" disabled>Elige qué producir…</option>
-        <option v-for="(texto, valor) in ETIQUETA_PIPELINE" :key="valor" :value="valor">
-          {{ texto }}
-        </option>
-      </select>
-    </label>
+    <SelectorPipeline
+      v-if="proyecto.estado === 'borrador'"
+      :valor="proyecto.pipeline"
+      @elegir="emit('cambiarPipeline', $event)"
+    />
     <p v-else class="tarjeta__dato">
       <BaseIcon
         :nombre="proyecto.pipeline ? ICONO_PIPELINE[proyecto.pipeline] : 'layer-group'"
@@ -104,6 +90,15 @@ const FECHA = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short' 
       {{ proyecto.pipeline ? ETIQUETA_PIPELINE[proyecto.pipeline] : 'Sin pipeline' }}
       <span v-if="proyecto.etapa" class="tarjeta__etapa">{{ proyecto.etapa }}</span>
     </p>
+
+    <!-- La subida solo tiene sentido en borrador y con pipeline elegido: sin
+         pipeline no se sabe qué se va a producir con el crudo, y fuera de
+         borrador la API responde 409. -->
+    <ZonaSubida
+      v-if="proyecto.estado === 'borrador' && proyecto.pipeline"
+      :proyecto="proyecto"
+      @subido="emit('actualizado', $event)"
+    />
 
     <footer class="tarjeta__pie">
       <time class="tarjeta__fecha" :datetime="proyecto.created_at">
@@ -229,32 +224,6 @@ const FECHA = new Intl.DateTimeFormat('es-EC', { day: 'numeric', month: 'short' 
       color: var(--error);
       background-color: color-mix(in srgb, var(--error) 14%, transparent);
     }
-  }
-
-  &__selector {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  &__selector-icono {
-    position: absolute;
-    left: 0.65rem;
-    color: var(--texto-suave);
-    pointer-events: none;
-  }
-
-  &__pipeline {
-    width: 100%;
-    min-height: 38px;
-    padding: 0 0.5rem 0 2.1rem;
-    background-color: var(--fondo);
-    border: 1px solid var(--borde-fuerte);
-    border-radius: var(--radio-chico);
-    color: var(--texto);
-    font-family: var(--fuente-principal);
-    font-size: 0.9rem;
-    cursor: pointer;
   }
 
   &__dato {
