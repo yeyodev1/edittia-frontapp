@@ -25,6 +25,7 @@ const {
   filtrarPor,
   crear,
   actualizar,
+  reemplazar,
   borrar,
 } = useProyectos()
 
@@ -104,6 +105,7 @@ function iniciales(): string {
             :proyecto="proyecto"
             @renombrar="actualizar(proyecto.id, { nombre: $event })"
             @cambiar-pipeline="actualizar(proyecto.id, { pipeline: $event })"
+            @actualizado="reemplazar"
             @borrar="borrar(proyecto.id)"
           />
         </li>
