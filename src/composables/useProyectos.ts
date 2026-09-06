@@ -102,6 +102,15 @@ export function useProyectos() {
     }
   }
 
+  /**
+   * Mete en la lista una fila que la API ya devolvió, sin volver a pedirla.
+   * La usa la subida: al completar, el backend responde con el proyecto
+   * actualizado y recargar la lista entera sería una llamada de más.
+   */
+  function reemplazar(proyecto: Proyecto) {
+    proyectos.value = proyectos.value.map((p) => (p.id === proyecto.id ? proyecto : p))
+  }
+
   async function borrar(id: string) {
     error.value = null
     const respaldo = proyectos.value
@@ -128,6 +137,7 @@ export function useProyectos() {
     filtrarPor,
     crear,
     actualizar,
+    reemplazar,
     borrar,
   }
 }
